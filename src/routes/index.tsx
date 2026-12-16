@@ -1,19 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HeroSection } from "@/components/home/HeroSection";
-import { VideoGallerySection } from "@/components/home/VideoSections";
 import {
-  CTASection,
-  DisciplinesSection,
-  LeadershipSection,
-  ProjectsSection,
-  RegisteredSection,
-  ServicesSection,
-  StatsSection,
-  TeamSection,
-  TestimonialsSection,
-  UpdatesSection,
-  WhyChooseUsSection,
-} from "@/components/home/Sections";
+  DisciplinesShowcase,
+  FinaleSection,
+  FounderSection,
+  ManifestoSection,
+  MarqueeBand,
+  ProcessSection,
+  ProjectsStack,
+  RegistrationsSection,
+  ServicesIndex,
+  VoicesSection,
+} from "@/components/home/premium/HomeSections";
+import { ScrollProgress } from "@/components/home/premium/motion";
 import { FeaturedHouseVideoSection } from "@/components/FeaturedVideoSections";
 
 const title = "Abbu Turab | Architecture, Construction & Renovation in Lahore";
@@ -35,15 +34,19 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   return (
     <>
+      <ScrollProgress />
       <HeroSection />
-      <StatsSection />
-      <WhyChooseUsSection />
-      <ProjectsSection />
-        <FeaturedHouseVideoSection />
-      <DisciplinesSection />
-      <RegisteredSection />
-      <TestimonialsSection />
-      <CTASection />
+      <MarqueeBand />
+      <ManifestoSection />
+      <DisciplinesShowcase />
+      <ProjectsStack />
+      <FeaturedHouseVideoSection />
+      <ServicesIndex />
+      <ProcessSection />
+      <FounderSection />
+      <RegistrationsSection />
+      <VoicesSection />
+      <FinaleSection />
     </>
   );
 }

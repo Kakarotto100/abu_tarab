@@ -1,109 +1,159 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { heroSlides } from "@/lib/site-data";
+import { Magnetic, prefersReducedMotion } from "@/components/home/premium/motion";
+
+const SLATS = 5;
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export function HeroSection() {
-  const [index, setIndex] = useState(0);
-  const activeSlide = heroSlides[index];
+  const [{ index, previous }, setSlide] = useState({ index: 0, previous: 0 });
+  const frameRef = useRef<HTMLDivElement>(null);
+  const active = heroSlides[index]!;
 
+  const show = (next: number) =>
+    setSlide((s) => (next === s.index ? s : { index: next, previous: s.index }));
+
+  // Warm the cache so a transition never reveals a half-loaded photo.
   useEffect(() => {
-    const id = setInterval(() => setIndex((i) => (i + 1) % heroSlides.length), 7500);
-    return () => clearInterval(id);
+    heroSlides.forEach((s) => {
+      const img = new Image();
+      img.src = s.image;
+    });
   }, []);
 
+  const tilt = (e: PointerEvent) => {
+    const el = frameRef.current;
+    if (!el || e.pointerType !== "mouse" || prefersReducedMotion()) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--px", `${((e.clientX - r.left) / r.width - 0.5) * -18}px`);
+    el.style.setProperty("--py", `${((e.clientY - r.top) / r.height - 0.5) * -18}px`);
+  };
+  const untilt = () => {
+    frameRef.current?.style.setProperty("--px", "0px");
+    frameRef.current?.style.setProperty("--py", "0px");
+  };
+
   return (
-    <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#050505] pb-16 pt-28 lg:justify-start lg:pb-24 lg:pt-32">
-      {/* Cinematic Background Images */}
-      <div className="absolute inset-0 z-0">
-        {heroSlides.map((s, i) => (
-          <img
-            key={s.image}
-            src={s.image}
-            alt=""
-            aria-hidden
-            loading={i === 0 ? "eager" : "lazy"}
-            fetchPriority={i === 0 ? "high" : "low"}
-            decoding="async"
-            className={`absolute inset-0 size-full object-cover transition-all duration-[2000ms] ease-out ${
-              i === index ? "scale-110 opacity-100" : "scale-100 opacity-0"
-            }`}
-          />
-        ))}
-        {/* Premium Gradient Overlays (Dark on left for text, fades to right) */}
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/80 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
-      </div>
+    <section className="relative isolate overflow-hidden bg-[#070605] pb-14 pt-24 lg:min-h-[100svh] lg:pb-10 lg:pt-28">
+      <div aria-hidden className="atx-grid pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden className="atx-glow pointer-events-none absolute -left-60 top-10 -z-10 size-[42rem]" />
 
-      {/* Main Content Container */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 lg:px-12">
-        <div className="max-w-3xl">
-          
-          {/* Animated Content Wrapper */}
-          <div key={index} className="animate-in fade-in slide-in-from-bottom-8 duration-1000 fill-mode-both">
-            
-            {/* Top Badge */}
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.3em] text-primary backdrop-blur-md sm:text-xs">
-                <Sparkles className="size-3.5" />
-                Welcome to Abbu Turab
-              </span>
-              <span className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 backdrop-blur-md sm:inline-flex sm:text-xs">
-                <ShieldCheck className="size-3.5 text-primary" />
-                Govt. Registered
-              </span>
-            </div>
+      <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] items-center gap-10 px-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
+        {/* ---------- Copy ---------- */}
+        <div className="order-2 min-w-0 lg:order-1">
+          <div className="atx-fade-up flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-primary">
+              <ShieldCheck className="size-3.5" /> Govt. Registered
+            </span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/60">Abbu Turab · Lahore</span>
+          </div>
 
-            {/* Title with Shine Effect */}
-            <h1 className="hero-rise mt-8 text-4xl font-extrabold capitalize leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-7xl">
-              {activeSlide.title}
+          <div className="mt-7 lg:min-h-[16rem]" aria-live="polite">
+            <h1
+              key={`title-${index}`}
+              className="text-[clamp(2.4rem,4.4vw,4.6rem)] font-extrabold capitalize leading-[1.04] tracking-tight text-white"
+            >
+              {active.title.split(" ").map((word, i) => (
+                <span key={`${word}-${i}`}>
+                  <span className="atx-mask">
+                    <span className="atx-mask-play" style={{ "--d": `${i * 80}ms` } as CSSProperties}>
+                      {word}
+                    </span>
+                  </span>{" "}
+                </span>
+              ))}
             </h1>
-
-            {/* Highlight / Subtitle */}
-            <p className="mt-6 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base lg:text-lg">
-              {activeSlide.highlight}
+            <p
+              key={`text-${index}`}
+              className="atx-fade-up mt-6 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base lg:text-lg"
+              style={{ animationDelay: "350ms" }}
+            >
+              {active.highlight}
             </p>
+          </div>
 
-            {/* Action Buttons */}
-            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-              <Link
-                to="/projects"
-                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-primary px-8 py-4 text-xs font-bold uppercase tracking-widest text-primary-foreground shadow-[0_0_30px_rgba(var(--primary),0.3)] transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(var(--primary),0.5)] active:scale-95"
-              >
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                View Projects <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          <div className="atx-fade-up mt-8 flex flex-col gap-4 sm:flex-row" style={{ animationDelay: "500ms" }}>
+            <Magnetic>
+              <Link to="/contact" className="atx-btn-gold group w-full">
+                Request consultation
+                <ArrowUpRight className="size-4 transition-transform group-hover:rotate-45" />
               </Link>
-              <Link
-                to="/contact"
-                className="group inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-8 py-4 text-xs font-bold uppercase tracking-widest text-white backdrop-blur-md transition-all hover:border-primary/50 hover:bg-white/10 hover:text-primary active:scale-95"
-              >
-                Request Consultation
+            </Magnetic>
+            <Magnetic>
+              <Link to="/projects" className="atx-btn-line group w-full">
+                View projects <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </Link>
-            </div>
-
+            </Magnetic>
           </div>
         </div>
-      </div>
 
-      {/* Premium Slide Indicators (Bottom Left/Right depending on screen) */}
-      <div className="absolute bottom-8 left-0 z-20 w-full px-6 lg:bottom-12 lg:left-12 lg:w-auto lg:px-0">
-        <div className="flex items-center gap-4">
-          {heroSlides.map((s, i) => (
-            <button
-              key={s.image}
-              type="button"
-              aria-label={`Show slide ${i + 1}`}
-              onClick={() => setIndex(i)}
-              className={`group relative h-1.5 overflow-hidden rounded-full bg-white/20 transition-all duration-500 hover:bg-white/40 ${
-                i === index ? "w-16" : "w-6"
-              }`}
-            >
-              {i === index && (
-                <span className="absolute inset-y-0 left-0 w-full animate-[progress_7.5s_linear_forwards] bg-primary shadow-[0_0_10px_rgba(var(--primary),0.8)]" />
-              )}
-            </button>
-          ))}
+        {/* ---------- Photo, shown clean inside a drawing-style frame ---------- */}
+        <div className="order-1 min-w-0 lg:order-2">
+          <div aria-hidden className="atx-dim-x mb-3 hidden items-center lg:flex">
+            <span>DHA · Bahria Town · Lake City</span>
+          </div>
+
+          <div
+            ref={frameRef}
+            onPointerMove={tilt}
+            onPointerLeave={untilt}
+            className="atx-hero-frame relative aspect-[4/5] max-h-[66svh] w-full overflow-hidden rounded-[1.75rem] sm:aspect-[16/11] lg:aspect-auto lg:h-[min(62svh,44rem)] lg:max-h-none lg:min-h-[26rem]"
+          >
+            <div className="atx-parallax absolute inset-0">
+              <img src={heroSlides[previous]!.image} alt="" aria-hidden className="absolute inset-0 size-full object-cover" />
+              <div key={index} className="absolute inset-0">
+                {Array.from({ length: SLATS }, (_, i) => (
+                  <img
+                    key={i}
+                    src={active.image}
+                    alt={i === 0 ? active.title : ""}
+                    aria-hidden={i > 0}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    className="atx-slat absolute inset-0 size-full object-cover"
+                    style={
+                      {
+                        "--l": `${(100 / SLATS) * i}%`,
+                        "--r": `${Math.max(0, 100 - (100 / SLATS) * (i + 1) - 0.15)}%`,
+                        animationDelay: `${i * 90}ms`,
+                      } as CSSProperties
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+            <span aria-hidden className="atx-corner left-4 top-4 border-l border-t" />
+            <span aria-hidden className="atx-corner right-4 top-4 border-r border-t" />
+            <span aria-hidden className="atx-corner bottom-4 left-4 border-b border-l" />
+            <span aria-hidden className="atx-corner bottom-4 right-4 border-b border-r" />
+          </div>
+
+          {/* ---------- Thumbnails: the timer bar drives the autoplay ---------- */}
+          <div className="atx-thumbs scrollbar-none mt-4 flex gap-3 overflow-x-auto pb-1">
+            {heroSlides.map((s, i) => (
+              <button
+                key={s.image}
+                type="button"
+                onClick={() => show(i)}
+                aria-label={`Show slide ${i + 1}: ${s.title}`}
+                aria-current={i === index}
+                className={`group relative h-16 min-w-24 flex-1 overflow-hidden rounded-xl border transition-all duration-500 sm:h-20 ${
+                  i === index ? "border-primary" : "border-white/10 opacity-55 hover:opacity-100"
+                }`}
+              >
+                <img src={s.image} alt="" className="size-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                <span className="absolute bottom-2 left-3 text-[10px] font-bold tracking-[0.2em] text-white">{pad(i + 1)}</span>
+                {i === index ? (
+                  <span
+                    className="atx-timer absolute inset-x-0 bottom-0 h-[3px] bg-primary"
+                    onAnimationEnd={() => show((index + 1) % heroSlides.length)}
+                  />
+                ) : null}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>
