@@ -555,3 +555,64 @@
   .atx-photo-clip { clip-path: none !important; transition: none !important; }
   .atx-draw path { stroke-dashoffset: 0 !important; transition: none !important; }
 }
+
+/* ================= Hero photo wall + gallery ================= */
+
+.atx-wall-col {
+  flex: 1 1 0;
+  min-width: 0;
+  animation: atx-tile-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 140ms) both;
+}
+.atx-wall-track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  animation: atx-wall-up var(--dur, 70s) linear var(--ph, 0s) infinite;
+}
+.atx-wall-col[data-dir="down"] .atx-wall-track { animation-name: atx-wall-down; }
+@keyframes atx-wall-up { to { transform: translate3d(0, -50%, 0); } }
+@keyframes atx-wall-down { from { transform: translate3d(0, -50%, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes atx-tile-in {
+  from { opacity: 0; transform: translateY(60px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Dark scrims: a strong one under the text, a soft one under the navbar. */
+.atx-hero-fade {
+  background:
+    linear-gradient(to bottom, rgb(7 6 5 / 0.78), transparent 20%),
+    linear-gradient(to top, #070605 0%, #070605 34%, rgb(7 6 5 / 0.86) 50%, rgb(7 6 5 / 0.25) 66%, transparent 78%);
+}
+@media (min-width: 1024px) {
+  .atx-hero-fade {
+    background:
+      linear-gradient(to bottom, rgb(7 6 5 / 0.7), transparent 18%),
+      linear-gradient(to top, rgb(7 6 5 / 0.7), transparent 25%),
+      linear-gradient(to right, #070605 0%, #070605 30%, rgb(7 6 5 / 0.82) 46%, rgb(7 6 5 / 0.25) 68%, transparent 100%);
+  }
+}
+
+.atx-float { animation: atx-float 6s ease-in-out infinite, atx-fade-up 1s 0.9s both; }
+@keyframes atx-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+
+.atx-tile {
+  opacity: 0;
+  transform: translateY(36px) scale(0.96);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s;
+}
+.atx-tile.is-in { opacity: 1; transform: none; }
+.atx-tile:hover { border-color: var(--primary); }
+
+.atx-lightbox { animation: atx-fade-in 0.35s ease-out both; }
+.atx-lightbox-img { animation: atx-zoom-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes atx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes atx-zoom-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .atx-wall-col,
+  .atx-wall-track,
+  .atx-float,
+  .atx-lightbox,
+  .atx-lightbox-img { animation: none !important; }
+  .atx-tile { opacity: 1 !important; transform: none !important; transition: none !important; }
+}

@@ -12,6 +12,7 @@ import {
   ServicesIndex,
   VoicesSection,
 } from "@/components/home/premium/HomeSections";
+import { GallerySection } from "@/components/home/premium/GallerySection";
 import { ScrollProgress } from "@/components/home/premium/motion";
 import { FeaturedHouseVideoSection } from "@/components/FeaturedVideoSections";
 
@@ -38,6 +39,7 @@ function HomePage() {
       <HeroSection />
       <MarqueeBand />
       <ManifestoSection />
+      <GallerySection />
       <DisciplinesShowcase />
       <ProjectsStack />
       <FeaturedHouseVideoSection />
